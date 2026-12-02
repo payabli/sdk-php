@@ -40,7 +40,7 @@ class VCardRecord extends JsonSerializableType
     public ?string $cvc;
 
     /**
-     * @var ?string $expirationDate Expiration date in format YYYY-MM-DD. The minimum time to expire is 3 months, maximum is 3 years. If not provided, the default is 6 months.
+     * @var ?string $expirationDate Expiration date in format YYYY-MM-DD.
      */
     #[JsonProperty('expirationDate')]
     public ?string $expirationDate;

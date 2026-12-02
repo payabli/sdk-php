@@ -5,6 +5,10 @@ namespace Payabli\Types;
 use Payabli\Core\Json\JsonSerializableType;
 use Payabli\Core\Json\JsonProperty;
 
+/**
+ * One device in a device list. Dates are returned in the caller's time
+ * zone.
+ */
 class DeviceQueryRecord extends JsonSerializableType
 {
     /**
@@ -56,22 +60,38 @@ class DeviceQueryRecord extends JsonSerializableType
     public ?string $appVersion;
 
     /**
-     * @var ?string $osVersion Version of Android running on the device.
+     * @var ?string $osVersion Version of the operating system running on the device.
      */
     #[JsonProperty('osVersion')]
     public ?string $osVersion;
 
     /**
-     * @var ?int $deviceType Type of device.
+     * Type of device, as an integer.
+     *
+     * - `0`: `None`
+     * - `1`: `SemiIntegrated`
+     * - `2`: `Standalone`
+     * - `3`: `Softpos`
+     *
+     * @var ?int $deviceType
      */
     #[JsonProperty('deviceType')]
     public ?int $deviceType;
 
     /**
-     * Lifecycle status of the device, as an integer. A value of `1` means the
-     * device is active. This field doesn't show whether the device is running
-     * a command. To check whether the device can accept a transaction now,
-     * use `operationalStatus`.
+     * Lifecycle status of the device, as an integer.
+     *
+     * - `0`: Inactive
+     * - `1`: Active. The device is registered to the paypoint and eligible to
+     *   process transactions.
+     * - `2`: Pending
+     * - `3`: Superseded. A newer install replaced the device.
+     * - `4`: Unregistering
+     * - `5`: Unregistered
+     *
+     * An active device can be `online`, `busy`, or `offline`. This field
+     * doesn't show whether the device can accept a transaction now. To check
+     * that, use `operationalStatus`.
      *
      * @var ?int $deviceStatus
      */
@@ -82,14 +102,16 @@ class DeviceQueryRecord extends JsonSerializableType
      * Shows whether the device can accept a transaction now. The value
      * reflects the device's state when you send the query.
      *
-     * - `online`: The device is active and isn't running a command. It can
-     *   accept a transaction.
+     * - `online`: The device is active, connected, and reachable. It isn't
+     *   running a command and can accept a transaction.
      * - `busy`: The device is running a command that's pending, dispatched,
      *   or processing, and the command hasn't expired. A new transaction sent
      *   to the device fails with error `E7069` (Device busy). Wait for the
      *   command to finish or expire, then query the device again.
-     * - `offline`: The device isn't active, so it can't accept transactions.
-     *   Its lifecycle status (`deviceStatus`) isn't active.
+     * - `offline`: The device isn't reachable, so it can't accept
+     *   transactions. Either the device isn't active, or it's active
+     *   (`deviceStatus` of `1`) but disconnected or sleeping and has stopped
+     *   communicating with Payabli.
      *
      * Check this field before you send a transaction to a device.
      *
@@ -99,7 +121,13 @@ class DeviceQueryRecord extends JsonSerializableType
     public string $operationalStatus;
 
     /**
-     * @var ?int $deviceOs Operating system of the device.
+     * Operating system of the device, as an integer.
+     *
+     * - `0`: None
+     * - `1`: iOS
+     * - `2`: Android
+     *
+     * @var ?int $deviceOs
      */
     #[JsonProperty('deviceOs')]
     public ?int $deviceOs;
@@ -201,13 +229,13 @@ class DeviceQueryRecord extends JsonSerializableType
     public ?string $parentOrgLogo;
 
     /**
-     * @var int $transactionCount Total number of transactions processed by this device.
+     * @var int $transactionCount Total number of approved transactions processed by this device.
      */
     #[JsonProperty('transactionCount')]
     public int $transactionCount;
 
     /**
-     * @var float $volumeProcessed Total volume processed by this device, as the sum of net transaction amounts.
+     * @var float $volumeProcessed Total volume processed by this device, as the sum of net amounts of approved transactions.
      */
     #[JsonProperty('volumeProcessed')]
     public float $volumeProcessed;

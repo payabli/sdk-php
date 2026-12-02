@@ -20,6 +20,7 @@ use Payabli\Ocr\OcrClient;
 use Payabli\Notificationlogs\NotificationlogsClient;
 use Payabli\Device\DeviceClient;
 use Payabli\Taptopay\TaptopayClient;
+use Payabli\DeviceOrder\DeviceOrderClient;
 use Payabli\Cloud\CloudClient;
 use Payabli\LineItem\LineItemClient;
 use Payabli\Businesses\BusinessesClient;
@@ -142,6 +143,11 @@ class PayabliClient
      * @var TaptopayClient $taptopay
      */
     public TaptopayClient $taptopay;
+
+    /**
+     * @var DeviceOrderClient $deviceOrder
+     */
+    public DeviceOrderClient $deviceOrder;
 
     /**
      * @var CloudClient $cloud
@@ -317,8 +323,8 @@ class PayabliClient
         $defaultHeaders = [
             'X-Fern-Language' => 'PHP',
             'X-Fern-SDK-Name' => 'Payabli',
-            'X-Fern-SDK-Version' => '1.0.23',
-            'User-Agent' => 'payabli/payabli/1.0.23',
+            'X-Fern-SDK-Version' => '1.0.24',
+            'User-Agent' => 'payabli/payabli/1.0.24',
         ];
 
         $this->options = $options ?? [];
@@ -362,6 +368,7 @@ class PayabliClient
         $this->notificationlogs = new NotificationlogsClient($this->client, $this->options, $this->routingAuthProvider);
         $this->device = new DeviceClient($this->client, $this->options, $this->routingAuthProvider);
         $this->taptopay = new TaptopayClient($this->client, $this->options, $this->routingAuthProvider);
+        $this->deviceOrder = new DeviceOrderClient($this->client, $this->options, $this->routingAuthProvider);
         $this->cloud = new CloudClient($this->client, $this->options, $this->routingAuthProvider);
         $this->lineItem = new LineItemClient($this->client, $this->options, $this->routingAuthProvider);
         $this->businesses = new BusinessesClient($this->client, $this->options, $this->routingAuthProvider);

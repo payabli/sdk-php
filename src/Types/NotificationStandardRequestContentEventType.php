@@ -37,6 +37,9 @@ enum NotificationStandardRequestContentEventType: string
     case Subscriptioncompleted = "subscriptioncompleted";
     case Savedmethodupdated = "savedmethodupdated";
     case Nocreceived = "nocreceived";
+    case Deviceorderplaced = "deviceorderplaced";
+    case Deviceorderpaid = "deviceorderpaid";
+    case Deviceorderstatuschanged = "deviceorderstatuschanged";
     case PayoutTransactionVoidedcancelled = "payout_transaction_voidedcancelled";
     case PayoutTransactionProcessing = "payout_transaction_processing";
     case PayoutTransactionProcessed = "payout_transaction_processed";

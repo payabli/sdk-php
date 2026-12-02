@@ -30,6 +30,9 @@ use Payabli\Query\Requests\ListCustomersOrgRequest;
 use Payabli\Query\Requests\ListDevicesRequest;
 use Payabli\Types\QueryDeviceResponse;
 use Payabli\Query\Requests\ListDevicesOrgRequest;
+use Payabli\Query\Requests\ListDeviceOrdersRequest;
+use Payabli\Types\QueryDeviceOrderResponse;
+use Payabli\Query\Requests\ListDeviceOrdersOrgRequest;
 use Payabli\Query\Requests\ListNotificationReportsRequest;
 use Payabli\Types\QueryResponseNotificationReports;
 use Payabli\Query\Requests\ListNotificationReportsOrgRequest;
@@ -944,7 +947,7 @@ class QueryClient
     }
 
     /**
-     * Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response.
+     * Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response. This endpoint requires the `pos_read` permission.
      *
      * Example:
      * ```php
@@ -953,7 +956,7 @@ class QueryClient
      *     new ListDevicesRequest([
      *         'fromRecord' => 0,
      *         'limitRecord' => 20,
-     *         'sortBy' => 'desc(createdAt)',
+     *         'sortBy' => 'desc(createdDate)',
      *     ]),
      * );
      * ```
@@ -1026,7 +1029,7 @@ class QueryClient
     }
 
     /**
-     * Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response.
+     * Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response. This endpoint requires the `pos_read` permission.
      *
      * Example:
      * ```php
@@ -1035,7 +1038,7 @@ class QueryClient
      *     new ListDevicesOrgRequest([
      *         'fromRecord' => 0,
      *         'limitRecord' => 20,
-     *         'sortBy' => 'desc(createdAt)',
+     *         'sortBy' => 'desc(createdDate)',
      *     ]),
      * );
      * ```
@@ -1094,6 +1097,170 @@ class QueryClient
                     return null;
                 }
                 return QueryDeviceResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new PayabliException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new PayabliException(message: $e->getMessage(), previous: $e);
+        }
+        throw new PayabliApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Returns a list of device orders for a single paypoint. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response.
+     *
+     * This endpoint requires the `deviceorder_read` permission.
+     *
+     * Example:
+     * ```php
+     * $client->query->listDeviceOrders(
+     *     '8cfec329267',
+     *     new ListDeviceOrdersRequest([
+     *         'limitRecord' => 5,
+     *     ]),
+     * );
+     * ```
+     *
+     * @param string $entry The entity's entrypoint identifier. [Learn more](/developers/api-reference/api-overview#entrypoint-vs-entry)
+     * @param ListDeviceOrdersRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?QueryDeviceOrderResponse
+     * @throws PayabliException
+     * @throws PayabliApiException
+     */
+    public function listDeviceOrders(string $entry, ListDeviceOrdersRequest $request = new ListDeviceOrdersRequest(), ?array $options = null): ?QueryDeviceOrderResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        $options['headers'] = array_merge(
+            $this->routingAuthProvider?->getAuthHeaders([['BearerAuth' => []], ['APIKeyAuth' => []]]) ?? [],
+            $options['headers'] ?? []
+        );
+        $query = [];
+        if ($request->exportFormat != null) {
+            $query['exportFormat'] = $request->exportFormat;
+        }
+        if ($request->fromRecord != null) {
+            $query['fromRecord'] = $request->fromRecord;
+        }
+        if ($request->limitRecord != null) {
+            $query['limitRecord'] = $request->limitRecord;
+        }
+        if ($request->parameters != null) {
+            $query['parameters'] = $request->parameters;
+        }
+        if ($request->sortBy != null) {
+            $query['sortBy'] = $request->sortBy;
+        }
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Sandbox->value,
+                    path: "Query/deviceOrders/{$entry}",
+                    method: HttpMethod::GET,
+                    query: $query,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return QueryDeviceOrderResponse::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new PayabliException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new PayabliException(message: $e->getMessage(), previous: $e);
+        }
+        throw new PayabliApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Returns a list of device orders for a single organization. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response.
+     *
+     * This endpoint requires the `deviceorder_read` permission.
+     *
+     * Example:
+     * ```php
+     * $client->query->listDeviceOrdersOrg(
+     *     900123,
+     *     new ListDeviceOrdersOrgRequest([
+     *         'limitRecord' => 5,
+     *     ]),
+     * );
+     * ```
+     *
+     * @param int $orgId The numeric identifier for organization, assigned by Payabli.
+     * @param ListDeviceOrdersOrgRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?QueryDeviceOrderResponse
+     * @throws PayabliException
+     * @throws PayabliApiException
+     */
+    public function listDeviceOrdersOrg(int $orgId, ListDeviceOrdersOrgRequest $request = new ListDeviceOrdersOrgRequest(), ?array $options = null): ?QueryDeviceOrderResponse
+    {
+        $options = array_merge($this->options, $options ?? []);
+        $options['headers'] = array_merge(
+            $this->routingAuthProvider?->getAuthHeaders([['BearerAuth' => []], ['APIKeyAuth' => []]]) ?? [],
+            $options['headers'] ?? []
+        );
+        $query = [];
+        if ($request->exportFormat != null) {
+            $query['exportFormat'] = $request->exportFormat;
+        }
+        if ($request->fromRecord != null) {
+            $query['fromRecord'] = $request->fromRecord;
+        }
+        if ($request->limitRecord != null) {
+            $query['limitRecord'] = $request->limitRecord;
+        }
+        if ($request->parameters != null) {
+            $query['parameters'] = $request->parameters;
+        }
+        if ($request->sortBy != null) {
+            $query['sortBy'] = $request->sortBy;
+        }
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Sandbox->value,
+                    path: "Query/deviceOrders/org/{$orgId}",
+                    method: HttpMethod::GET,
+                    query: $query,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return QueryDeviceOrderResponse::fromJson($json);
             }
         } catch (JsonException $e) {
             throw new PayabliException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
