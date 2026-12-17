@@ -6,33 +6,33 @@ use Payabli\Core\Json\JsonSerializableType;
 use Payabli\Core\Json\JsonProperty;
 
 /**
- * Hypermedia links for a business address resource.
+ * Hypermedia links for a location's addresses.
  */
-class BusinessAddressLinks extends JsonSerializableType
+class PaypointAddressLinks extends JsonSerializableType
 {
     /**
-     * @var ?string $self Relative path to the business address resource.
+     * @var ?string $self Relative path to the location's addresses.
      */
     #[JsonProperty('self')]
     public ?string $self;
 
     /**
-     * @var ?string $business Relative path to the business that owns the address.
+     * @var ?string $paypoint Relative path to the paypoint.
      */
-    #[JsonProperty('business')]
-    public ?string $business;
+    #[JsonProperty('paypoint')]
+    public ?string $paypoint;
 
     /**
      * @param array{
      *   self?: ?string,
-     *   business?: ?string,
+     *   paypoint?: ?string,
      * } $values
      */
     public function __construct(
         array $values = [],
     ) {
         $this->self = $values['self'] ?? null;
-        $this->business = $values['business'] ?? null;
+        $this->paypoint = $values['paypoint'] ?? null;
     }
 
     /**

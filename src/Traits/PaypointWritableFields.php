@@ -2,6 +2,7 @@
 
 namespace Payabli\Traits;
 
+use Payabli\Types\PaypointAddressRequest;
 use Payabli\Core\Json\JsonProperty;
 use Payabli\Core\Types\ArrayType;
 
@@ -18,6 +19,7 @@ use Payabli\Core\Types\ArrayType;
  * @property ?string $timezone
  * @property ?string $externalId
  * @property ?array<string, mixed> $customData
+ * @property ?array<PaypointAddressRequest> $addresses
  */
 trait PaypointWritableFields
 {
@@ -80,4 +82,16 @@ trait PaypointWritableFields
      */
     #[JsonProperty('customData'), ArrayType(['string' => 'mixed'])]
     public ?array $customData;
+
+    /**
+     * The location's own addresses, such as the `physical` address where it
+     * operates. Same shape and rules as
+     * [Replace a paypoint's addresses](/developers/api-reference/paypoints/replace-paypoint-addresses).
+     * A location without its own `physical` address uses the business's
+     * legal address.
+     *
+     * @var ?array<PaypointAddressRequest> $addresses
+     */
+    #[JsonProperty('addresses'), ArrayType([PaypointAddressRequest::class])]
+    public ?array $addresses;
 }

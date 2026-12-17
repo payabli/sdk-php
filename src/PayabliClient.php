@@ -7,6 +7,7 @@ use Payabli\Customer\CustomerClient;
 use Payabli\CheckCapture\CheckCaptureClient;
 use Payabli\MoneyIn\MoneyInClient;
 use Payabli\Token\TokenClient;
+use Payabli\Session\SessionClient;
 use Payabli\Subscription\SubscriptionClient;
 use Payabli\Invoice\InvoiceClient;
 use Payabli\PaymentLink\PaymentLinkClient;
@@ -78,6 +79,11 @@ class PayabliClient
      * @var TokenClient $token
      */
     public TokenClient $token;
+
+    /**
+     * @var SessionClient $session
+     */
+    public SessionClient $session;
 
     /**
      * @var SubscriptionClient $subscription
@@ -323,8 +329,8 @@ class PayabliClient
         $defaultHeaders = [
             'X-Fern-Language' => 'PHP',
             'X-Fern-SDK-Name' => 'Payabli',
-            'X-Fern-SDK-Version' => '1.0.24',
-            'User-Agent' => 'payabli/payabli/1.0.24',
+            'X-Fern-SDK-Version' => '1.0.25',
+            'User-Agent' => 'payabli/payabli/1.0.25',
         ];
 
         $this->options = $options ?? [];
@@ -355,6 +361,7 @@ class PayabliClient
         $this->checkCapture = new CheckCaptureClient($this->client, $this->options, $this->routingAuthProvider);
         $this->moneyIn = new MoneyInClient($this->client, $this->options, $this->routingAuthProvider);
         $this->token = new TokenClient($this->client, $this->options, $this->routingAuthProvider);
+        $this->session = new SessionClient($this->client, $this->options, $this->routingAuthProvider);
         $this->subscription = new SubscriptionClient($this->client, $this->options, $this->routingAuthProvider);
         $this->invoice = new InvoiceClient($this->client, $this->options, $this->routingAuthProvider);
         $this->paymentLink = new PaymentLinkClient($this->client, $this->options, $this->routingAuthProvider);

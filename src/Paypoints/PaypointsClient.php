@@ -23,6 +23,8 @@ use Payabli\Core\Types\Union;
 use Payabli\Types\PaypointDetailEnvelope;
 use Payabli\Paypoints\Requests\UpdatePaypointRequest;
 use Payabli\Types\PaypointUpdatedEnvelope;
+use Payabli\Types\PaypointAddressSetEnvelope;
+use Payabli\Paypoints\Requests\ReplacePaypointAddressesRequest;
 
 class PaypointsClient
 {
@@ -151,6 +153,10 @@ class PaypointsClient
      * Creates a paypoint. New paypoints start in `pending`. Provide exactly
      * one of `businessReference` (an existing business) or `business` (to
      * create the business inline).
+     *
+     * To give the location its own addresses, such as the `physical`
+     * address where it operates, send `addresses`. A location without its
+     * own `physical` address uses the business's legal address.
      *
      * Example:
      * ```php
@@ -332,6 +338,222 @@ class PaypointsClient
                     return null;
                 }
                 return PaypointUpdatedEnvelope::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new PayabliException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new PayabliException(message: $e->getMessage(), previous: $e);
+        }
+        throw new PayabliApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Returns a location's own addresses and the address Payabli uses for
+     * the location. `locationAddress` is the location's own complete
+     * `physical` address, or else the business's complete legal address.
+     * `locationSource` says which one it is.
+     *
+     * Example:
+     * ```php
+     * $client->paypoints->getPaypointAddresses(
+     *     '019ff3a8-2c41-7b0e-9d52-6e1f0c84a7b3',
+     * );
+     * ```
+     *
+     * @param string $paypointReference The paypoint reference.
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?PaypointAddressSetEnvelope
+     * @throws PayabliException
+     * @throws PayabliApiException
+     */
+    public function getPaypointAddresses(string $paypointReference, ?array $options = null): ?PaypointAddressSetEnvelope
+    {
+        $options = array_merge($this->options, $options ?? []);
+        $options['headers'] = array_merge(
+            $this->routingAuthProvider?->getAuthHeaders([['BearerAuth' => []]]) ?? [],
+            $options['headers'] ?? []
+        );
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Sandbox->value,
+                    path: "v2/paypoints/{$paypointReference}/addresses",
+                    method: HttpMethod::GET,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return PaypointAddressSetEnvelope::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new PayabliException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new PayabliException(message: $e->getMessage(), previous: $e);
+        }
+        throw new PayabliApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Replaces all of a location's own addresses with the `addresses` you
+     * send. Send an empty array to remove them all. Sending the same set
+     * again changes nothing.
+     *
+     * A location can have from 0 to 5 addresses, with at most one of each
+     * type, and each address must be complete. A location can't have a
+     * `legal` address, because the legal address belongs to the business.
+     *
+     * Changing the location's `physical` address changes the address
+     * Payabli uses for the location, including on printed checks and for
+     * payouts. If the location's business is deactivated, the request
+     * returns `409`.
+     *
+     * Example:
+     * ```php
+     * $client->paypoints->replacePaypointAddresses(
+     *     '019ff3a8-2c41-7b0e-9d52-6e1f0c84a7b3',
+     *     new ReplacePaypointAddressesRequest([
+     *         'addresses' => [
+     *             new PaypointAddressRequest([
+     *                 'type' => PaypointAddressType::Physical->value,
+     *                 'location' => BusinessAddressLocation::Retail->value,
+     *                 'addressLine1' => '88 Greenwich St',
+     *                 'cityLocality' => 'New York',
+     *                 'stateProvince' => 'NY',
+     *                 'postalCode' => '10006',
+     *                 'country' => 'US',
+     *             ]),
+     *             new PaypointAddressRequest([
+     *                 'type' => PaypointAddressType::Mailing->value,
+     *                 'addressLine1' => 'PO Box 1234',
+     *                 'cityLocality' => 'New York',
+     *                 'stateProvince' => 'NY',
+     *                 'postalCode' => '10008',
+     *                 'country' => 'US',
+     *             ]),
+     *         ],
+     *     ]),
+     * );
+     * ```
+     *
+     * @param string $paypointReference The paypoint reference.
+     * @param ReplacePaypointAddressesRequest $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?PaypointAddressSetEnvelope
+     * @throws PayabliException
+     * @throws PayabliApiException
+     */
+    public function replacePaypointAddresses(string $paypointReference, ReplacePaypointAddressesRequest $request, ?array $options = null): ?PaypointAddressSetEnvelope
+    {
+        $options = array_merge($this->options, $options ?? []);
+        $options['headers'] = array_merge(
+            $this->routingAuthProvider?->getAuthHeaders([['BearerAuth' => []]]) ?? [],
+            $options['headers'] ?? []
+        );
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Sandbox->value,
+                    path: "v2/paypoints/{$paypointReference}/addresses",
+                    method: HttpMethod::PUT,
+                    body: $request,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return PaypointAddressSetEnvelope::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new PayabliException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new PayabliException(message: $e->getMessage(), previous: $e);
+        }
+        throw new PayabliApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Removes all of a location's own addresses. The location then uses the
+     * business's legal address. If the location's business is deactivated,
+     * the request returns `409`.
+     *
+     * Example:
+     * ```php
+     * $client->paypoints->deletePaypointAddresses(
+     *     '019ff3a8-2c41-7b0e-9d52-6e1f0c84a7b3',
+     * );
+     * ```
+     *
+     * @param string $paypointReference The paypoint reference.
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?PaypointAddressSetEnvelope
+     * @throws PayabliException
+     * @throws PayabliApiException
+     */
+    public function deletePaypointAddresses(string $paypointReference, ?array $options = null): ?PaypointAddressSetEnvelope
+    {
+        $options = array_merge($this->options, $options ?? []);
+        $options['headers'] = array_merge(
+            $this->routingAuthProvider?->getAuthHeaders([['BearerAuth' => []]]) ?? [],
+            $options['headers'] ?? []
+        );
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Sandbox->value,
+                    path: "v2/paypoints/{$paypointReference}/addresses",
+                    method: HttpMethod::DELETE,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return PaypointAddressSetEnvelope::fromJson($json);
             }
         } catch (JsonException $e) {
             throw new PayabliException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);

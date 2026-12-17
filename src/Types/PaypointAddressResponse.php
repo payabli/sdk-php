@@ -6,18 +6,30 @@ use Payabli\Core\Json\JsonSerializableType;
 use Payabli\Core\Json\JsonProperty;
 
 /**
- * An address associated with a business.
+ * One of a location's own addresses.
  */
-class BusinessAddress extends JsonSerializableType
+class PaypointAddressResponse extends JsonSerializableType
 {
     /**
-     * @var ?value-of<AddressType> $type The address role.
+     * @var ?string $paypointAddressReference The reference of the location's own address.
+     */
+    #[JsonProperty('paypointAddressReference')]
+    public ?string $paypointAddressReference;
+
+    /**
+     * @var ?string $businessAddressReference Not used on a location's own address. Always `null`.
+     */
+    #[JsonProperty('businessAddressReference')]
+    public ?string $businessAddressReference;
+
+    /**
+     * @var ?value-of<PaypointAddressType> $type The address role.
      */
     #[JsonProperty('type')]
     public ?string $type;
 
     /**
-     * @var ?value-of<BusinessAddressLocation> $location The physical use of the address. Defaults to `other`.
+     * @var ?value-of<BusinessAddressLocation> $location The physical use of the address.
      */
     #[JsonProperty('location')]
     public ?string $location;
@@ -72,7 +84,9 @@ class BusinessAddress extends JsonSerializableType
 
     /**
      * @param array{
-     *   type?: ?value-of<AddressType>,
+     *   paypointAddressReference?: ?string,
+     *   businessAddressReference?: ?string,
+     *   type?: ?value-of<PaypointAddressType>,
      *   location?: ?value-of<BusinessAddressLocation>,
      *   addressLine1?: ?string,
      *   addressLine2?: ?string,
@@ -87,6 +101,8 @@ class BusinessAddress extends JsonSerializableType
     public function __construct(
         array $values = [],
     ) {
+        $this->paypointAddressReference = $values['paypointAddressReference'] ?? null;
+        $this->businessAddressReference = $values['businessAddressReference'] ?? null;
         $this->type = $values['type'] ?? null;
         $this->location = $values['location'] ?? null;
         $this->addressLine1 = $values['addressLine1'] ?? null;

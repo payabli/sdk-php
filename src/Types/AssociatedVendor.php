@@ -113,7 +113,7 @@ class AssociatedVendor extends JsonSerializableType
     public ?BillingDataResponse $billingData;
 
     /**
-     * @var ?string $paymentMethod
+     * @var ?string $paymentMethod The vendor's preferred payment method. It doesn't decide how a payout is sent, which comes from `paymentMethod.method` in the payout request. It's separate from the vendor's default stored method.
      */
     #[JsonProperty('PaymentMethod')]
     public ?string $paymentMethod;

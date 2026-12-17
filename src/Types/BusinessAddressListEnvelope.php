@@ -4,7 +4,6 @@ namespace Payabli\Types;
 
 use Payabli\Core\Json\JsonSerializableType;
 use Payabli\Core\Json\JsonProperty;
-use Payabli\Core\Types\ArrayType;
 
 /**
  * Standard boarding response envelope wrapping a business's addresses.
@@ -30,17 +29,17 @@ class BusinessAddressListEnvelope extends JsonSerializableType
     public ?string $traceId;
 
     /**
-     * @var ?array<BusinessAddressResponse> $data The business's addresses.
+     * @var ?BusinessAddressesResponse $data The business's legal address and its locations' own addresses.
      */
-    #[JsonProperty('data'), ArrayType([BusinessAddressResponse::class])]
-    public ?array $data;
+    #[JsonProperty('data')]
+    public ?BusinessAddressesResponse $data;
 
     /**
      * @param array{
      *   success: bool,
      *   message?: ?string,
      *   traceId?: ?string,
-     *   data?: ?array<BusinessAddressResponse>,
+     *   data?: ?BusinessAddressesResponse,
      * } $values
      */
     public function __construct(

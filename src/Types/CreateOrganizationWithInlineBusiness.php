@@ -14,7 +14,7 @@ class CreateOrganizationWithInlineBusiness extends JsonSerializableType
     use OrganizationWritableFields;
 
     /**
-     * @var CreateBusinessRequest $business The business to create inline for the organization. An organization isn't underwritten, so the business needs only the fields that creating a business requires. Include basic details such as `addressDetails`, `emails`, and `phone` when you have them.
+     * @var CreateBusinessRequest $business The business to create inline for the organization. An organization isn't underwritten, so the business needs only the fields that creating a business requires. Include basic details such as `legalAddress`, `emails`, and `phone` when you have them.
      */
     #[JsonProperty('business')]
     public CreateBusinessRequest $business;

@@ -27,6 +27,11 @@ class RequestOutAuthorize extends JsonSerializableType
     public ?bool $sameDayAch;
 
     /**
+     * @var ?bool $updateVendorPaymentMethod When `true`, Payabli sets the vendor's preferred payment method (`PaymentMethod`) to the method used in this payout. It doesn't change the vendor's default stored method.
+     */
+    public ?bool $updateVendorPaymentMethod;
+
+    /**
      * @var ?string $idempotencyKey _Optional but recommended_ A unique ID that you can include to prevent duplicating objects or transactions in the case that a request is sent more than once. This key isn't generated in Payabli, you must generate it yourself. This key persists for 2 minutes. After 2 minutes, you can reuse the key if needed.
      */
     public ?string $idempotencyKey;
@@ -42,6 +47,7 @@ class RequestOutAuthorize extends JsonSerializableType
      *   allowDuplicatedBills?: ?bool,
      *   doNotCreateBills?: ?bool,
      *   sameDayAch?: ?bool,
+     *   updateVendorPaymentMethod?: ?bool,
      *   idempotencyKey?: ?string,
      * } $values
      */
@@ -51,6 +57,7 @@ class RequestOutAuthorize extends JsonSerializableType
         $this->allowDuplicatedBills = $values['allowDuplicatedBills'] ?? null;
         $this->doNotCreateBills = $values['doNotCreateBills'] ?? null;
         $this->sameDayAch = $values['sameDayAch'] ?? null;
+        $this->updateVendorPaymentMethod = $values['updateVendorPaymentMethod'] ?? null;
         $this->idempotencyKey = $values['idempotencyKey'] ?? null;
         $this->body = $values['body'];
     }

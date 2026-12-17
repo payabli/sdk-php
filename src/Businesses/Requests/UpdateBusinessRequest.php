@@ -9,7 +9,7 @@ use DateTime;
 use Payabli\Core\Types\Date;
 use Payabli\Core\Types\ArrayType;
 use Payabli\Businesses\Types\UpdateBusinessRequestOperatingSeasonsItem;
-use Payabli\Types\BusinessAddress;
+use Payabli\Types\LegalAddressUpdate;
 use Payabli\Types\BusinessPaymentMethod;
 use Payabli\Types\ProcessingMetrics;
 use Payabli\Types\PayoutMetrics;
@@ -113,15 +113,15 @@ class UpdateBusinessRequest extends JsonSerializableType
     public ?array $operatingSeasons;
 
     /**
-     * A non-empty `addressDetails` is rejected on update. Manage a business's
-     * addresses through the `/v2/businesses/{businessReference}/addresses`
-     * endpoints instead. An omitted field or an empty array is accepted as
-     * "no address change requested."
+     * Changes to the business's legal address. Send only the parts you
+     * want to change, and Payabli merges them over the stored legal
+     * address. A request that sends `addressDetails` returns `400`. An
+     * explicit `"addressDetails": null` is accepted.
      *
-     * @var ?array<BusinessAddress> $addressDetails
+     * @var ?LegalAddressUpdate $legalAddress
      */
-    #[JsonProperty('addressDetails'), ArrayType([BusinessAddress::class])]
-    public ?array $addressDetails;
+    #[JsonProperty('legalAddress')]
+    public ?LegalAddressUpdate $legalAddress;
 
     /**
      * @var ?array<BusinessPaymentMethod> $paymentMethods The bank accounts and cards attached to the business.
@@ -211,7 +211,7 @@ class UpdateBusinessRequest extends JsonSerializableType
      *   phone?: ?array<string>,
      *   emails?: ?array<string>,
      *   operatingSeasons?: ?array<value-of<UpdateBusinessRequestOperatingSeasonsItem>>,
-     *   addressDetails?: ?array<BusinessAddress>,
+     *   legalAddress?: ?LegalAddressUpdate,
      *   paymentMethods?: ?array<BusinessPaymentMethod>,
      *   customData?: ?array<string, mixed>,
      *   isForeignOwned?: ?bool,
@@ -242,7 +242,7 @@ class UpdateBusinessRequest extends JsonSerializableType
         $this->phone = $values['phone'] ?? null;
         $this->emails = $values['emails'] ?? null;
         $this->operatingSeasons = $values['operatingSeasons'] ?? null;
-        $this->addressDetails = $values['addressDetails'] ?? null;
+        $this->legalAddress = $values['legalAddress'] ?? null;
         $this->paymentMethods = $values['paymentMethods'] ?? null;
         $this->customData = $values['customData'] ?? null;
         $this->isForeignOwned = $values['isForeignOwned'] ?? null;

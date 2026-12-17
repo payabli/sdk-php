@@ -116,10 +116,10 @@ class BusinessDetailResponse extends JsonSerializableType
     public ?array $operatingSeasons;
 
     /**
-     * @var ?array<BusinessAddress> $addressDetails The business's addresses.
+     * @var ?BusinessAddressResponse $legalAddress The business's legal address. `null` when the business doesn't have one.
      */
-    #[JsonProperty('addressDetails'), ArrayType([BusinessAddress::class])]
-    public ?array $addressDetails;
+    #[JsonProperty('legalAddress')]
+    public ?BusinessAddressResponse $legalAddress;
 
     /**
      * @var ?array<BusinessPaymentMethod> $paymentMethods The bank accounts and cards attached to the business.
@@ -260,7 +260,7 @@ class BusinessDetailResponse extends JsonSerializableType
      *   phone?: ?array<string>,
      *   emails?: ?array<string>,
      *   operatingSeasons?: ?array<value-of<BusinessDetailResponseOperatingSeasonsItem>>,
-     *   addressDetails?: ?array<BusinessAddress>,
+     *   legalAddress?: ?BusinessAddressResponse,
      *   paymentMethods?: ?array<BusinessPaymentMethod>,
      *   customData?: ?array<string, mixed>,
      *   isForeignOwned?: ?bool,
@@ -295,7 +295,7 @@ class BusinessDetailResponse extends JsonSerializableType
         $this->phone = $values['phone'] ?? null;
         $this->emails = $values['emails'] ?? null;
         $this->operatingSeasons = $values['operatingSeasons'] ?? null;
-        $this->addressDetails = $values['addressDetails'] ?? null;
+        $this->legalAddress = $values['legalAddress'] ?? null;
         $this->paymentMethods = $values['paymentMethods'] ?? null;
         $this->customData = $values['customData'] ?? null;
         $this->isForeignOwned = $values['isForeignOwned'] ?? null;

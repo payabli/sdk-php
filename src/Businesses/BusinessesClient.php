@@ -22,10 +22,6 @@ use Payabli\Types\BusinessDeactivatedEnvelope;
 use Payabli\Businesses\Requests\UpdateBusinessRequest;
 use Payabli\Types\BusinessUpdatedEnvelope;
 use Payabli\Types\BusinessAddressListEnvelope;
-use Payabli\Businesses\Requests\CreateBusinessAddressRequest;
-use Payabli\Types\BusinessAddressEnvelope;
-use Payabli\Types\BusinessAddressDeletedEnvelope;
-use Payabli\Businesses\Requests\UpdateBusinessAddressRequest;
 use Payabli\Types\BusinessPersonListEnvelope;
 use Payabli\Businesses\Requests\LinkBusinessPersonRequest;
 use Payabli\Types\BusinessPersonEnvelope;
@@ -184,6 +180,14 @@ class BusinessesClient
      *         'emails' => [
      *             'ops@example.com',
      *         ],
+     *         'legalAddress' => new LegalAddress([
+     *             'addressLine1' => '200 Sesame Blvd',
+     *             'addressLine2' => 'Suite 150',
+     *             'cityLocality' => 'New York',
+     *             'stateProvince' => 'NY',
+     *             'postalCode' => '10001',
+     *             'country' => 'US',
+     *         ]),
      *         'paymentMethods' => [
      *             new BusinessPaymentMethod([
      *                 'type' => 'bank_account',
@@ -394,7 +398,9 @@ class BusinessesClient
     }
 
     /**
-     * Applies a partial update to a business. Send only the fields you want to change.
+     * Applies a partial update to a business. Send only the fields you want
+     * to change. To change the business's legal address, send
+     * `legalAddress` with the parts you want to change.
      *
      * Example:
      * ```php
@@ -517,7 +523,14 @@ class BusinessesClient
     }
 
     /**
-     * Lists the addresses on a business. Each address is identified by its `businessAddressReference`.
+     * Returns the business's legal address and the addresses that belong to
+     * each of its locations (paypoints). Only locations that have their own
+     * addresses are listed, oldest first. The response isn't paged.
+     *
+     * To change the legal address, use
+     * [Update a business](/developers/api-reference/businesses/update-a-business)
+     * with `legalAddress`. To manage one location's addresses, use
+     * [Replace a paypoint's addresses](/developers/api-reference/paypoints/replace-paypoint-addresses).
      *
      * Example:
      * ```php
@@ -562,264 +575,6 @@ class BusinessesClient
                     return null;
                 }
                 return BusinessAddressListEnvelope::fromJson($json);
-            }
-        } catch (JsonException $e) {
-            throw new PayabliException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
-        } catch (ClientExceptionInterface $e) {
-            throw new PayabliException(message: $e->getMessage(), previous: $e);
-        }
-        throw new PayabliApiException(
-            message: 'API request failed',
-            statusCode: $statusCode,
-            body: $response->getBody()->getContents(),
-        );
-    }
-
-    /**
-     * Adds an address to a business. Returns the new address and its `businessAddressReference`.
-     *
-     * Example:
-     * ```php
-     * $client->businesses->createBusinessAddress(
-     *     '019fed1a-3d6e-75d3-a81e-cba3874b0a55',
-     *     new CreateBusinessAddressRequest([
-     *         'type' => AddressType::Mailing->value,
-     *         'location' => BusinessAddressLocation::Warehouse->value,
-     *         'addressLine1' => '202 Warehouse Ln',
-     *         'cityLocality' => 'Austin',
-     *         'stateProvince' => 'TX',
-     *         'postalCode' => '73302',
-     *         'country' => 'US',
-     *     ]),
-     * );
-     * ```
-     *
-     * @param string $businessReference The business reference (`businessUuid`).
-     * @param CreateBusinessAddressRequest $request
-     * @param ?array{
-     *   baseUrl?: string,
-     *   maxRetries?: int,
-     *   timeout?: float,
-     *   headers?: array<string, string>,
-     *   queryParameters?: array<string, mixed>,
-     *   bodyProperties?: array<string, mixed>,
-     * } $options
-     * @return ?BusinessAddressEnvelope
-     * @throws PayabliException
-     * @throws PayabliApiException
-     */
-    public function createBusinessAddress(string $businessReference, CreateBusinessAddressRequest $request, ?array $options = null): ?BusinessAddressEnvelope
-    {
-        $options = array_merge($this->options, $options ?? []);
-        $options['headers'] = array_merge(
-            $this->routingAuthProvider?->getAuthHeaders([['BearerAuth' => []]]) ?? [],
-            $options['headers'] ?? []
-        );
-        try {
-            $response = $this->client->sendRequest(
-                new JsonApiRequest(
-                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Sandbox->value,
-                    path: "v2/businesses/{$businessReference}/addresses",
-                    method: HttpMethod::POST,
-                    body: $request,
-                ),
-                $options,
-            );
-            $statusCode = $response->getStatusCode();
-            if ($statusCode >= 200 && $statusCode < 400) {
-                $json = $response->getBody()->getContents();
-                if (empty($json)) {
-                    return null;
-                }
-                return BusinessAddressEnvelope::fromJson($json);
-            }
-        } catch (JsonException $e) {
-            throw new PayabliException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
-        } catch (ClientExceptionInterface $e) {
-            throw new PayabliException(message: $e->getMessage(), previous: $e);
-        }
-        throw new PayabliApiException(
-            message: 'API request failed',
-            statusCode: $statusCode,
-            body: $response->getBody()->getContents(),
-        );
-    }
-
-    /**
-     * Retrieves a single business address by its `businessAddressReference`.
-     *
-     * Example:
-     * ```php
-     * $client->businesses->getBusinessAddress(
-     *     '019fed1a-3d6e-75d3-a81e-cba3874b0a55',
-     *     '019fed1a-84a6-7043-a6c0-e8aa2d4bec36',
-     * );
-     * ```
-     *
-     * @param string $businessReference The business reference (`businessUuid`).
-     * @param string $businessAddressReference The business address reference.
-     * @param ?array{
-     *   baseUrl?: string,
-     *   maxRetries?: int,
-     *   timeout?: float,
-     *   headers?: array<string, string>,
-     *   queryParameters?: array<string, mixed>,
-     *   bodyProperties?: array<string, mixed>,
-     * } $options
-     * @return ?BusinessAddressEnvelope
-     * @throws PayabliException
-     * @throws PayabliApiException
-     */
-    public function getBusinessAddress(string $businessReference, string $businessAddressReference, ?array $options = null): ?BusinessAddressEnvelope
-    {
-        $options = array_merge($this->options, $options ?? []);
-        $options['headers'] = array_merge(
-            $this->routingAuthProvider?->getAuthHeaders([['BearerAuth' => []]]) ?? [],
-            $options['headers'] ?? []
-        );
-        try {
-            $response = $this->client->sendRequest(
-                new JsonApiRequest(
-                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Sandbox->value,
-                    path: "v2/businesses/{$businessReference}/addresses/{$businessAddressReference}",
-                    method: HttpMethod::GET,
-                ),
-                $options,
-            );
-            $statusCode = $response->getStatusCode();
-            if ($statusCode >= 200 && $statusCode < 400) {
-                $json = $response->getBody()->getContents();
-                if (empty($json)) {
-                    return null;
-                }
-                return BusinessAddressEnvelope::fromJson($json);
-            }
-        } catch (JsonException $e) {
-            throw new PayabliException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
-        } catch (ClientExceptionInterface $e) {
-            throw new PayabliException(message: $e->getMessage(), previous: $e);
-        }
-        throw new PayabliApiException(
-            message: 'API request failed',
-            statusCode: $statusCode,
-            body: $response->getBody()->getContents(),
-        );
-    }
-
-    /**
-     * Removes an address from a business.
-     *
-     * Example:
-     * ```php
-     * $client->businesses->deleteBusinessAddress(
-     *     '019fed1a-3d6e-75d3-a81e-cba3874b0a55',
-     *     '019fed1a-67d6-768a-b4cc-29d4299e21d9',
-     * );
-     * ```
-     *
-     * @param string $businessReference The business reference (`businessUuid`).
-     * @param string $businessAddressReference The business address reference.
-     * @param ?array{
-     *   baseUrl?: string,
-     *   maxRetries?: int,
-     *   timeout?: float,
-     *   headers?: array<string, string>,
-     *   queryParameters?: array<string, mixed>,
-     *   bodyProperties?: array<string, mixed>,
-     * } $options
-     * @return ?BusinessAddressDeletedEnvelope
-     * @throws PayabliException
-     * @throws PayabliApiException
-     */
-    public function deleteBusinessAddress(string $businessReference, string $businessAddressReference, ?array $options = null): ?BusinessAddressDeletedEnvelope
-    {
-        $options = array_merge($this->options, $options ?? []);
-        $options['headers'] = array_merge(
-            $this->routingAuthProvider?->getAuthHeaders([['BearerAuth' => []]]) ?? [],
-            $options['headers'] ?? []
-        );
-        try {
-            $response = $this->client->sendRequest(
-                new JsonApiRequest(
-                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Sandbox->value,
-                    path: "v2/businesses/{$businessReference}/addresses/{$businessAddressReference}",
-                    method: HttpMethod::DELETE,
-                ),
-                $options,
-            );
-            $statusCode = $response->getStatusCode();
-            if ($statusCode >= 200 && $statusCode < 400) {
-                $json = $response->getBody()->getContents();
-                if (empty($json)) {
-                    return null;
-                }
-                return BusinessAddressDeletedEnvelope::fromJson($json);
-            }
-        } catch (JsonException $e) {
-            throw new PayabliException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
-        } catch (ClientExceptionInterface $e) {
-            throw new PayabliException(message: $e->getMessage(), previous: $e);
-        }
-        throw new PayabliApiException(
-            message: 'API request failed',
-            statusCode: $statusCode,
-            body: $response->getBody()->getContents(),
-        );
-    }
-
-    /**
-     * Applies a partial update to a business address. Send only the fields you want to change; omitted fields are kept.
-     *
-     * Example:
-     * ```php
-     * $client->businesses->updateBusinessAddress(
-     *     '019fed1a-3d6e-75d3-a81e-cba3874b0a55',
-     *     '019fed1a-67d6-768a-b4cc-29d4299e21d9',
-     *     new UpdateBusinessAddressRequest([
-     *         'type' => AddressType::Billing->value,
-     *     ]),
-     * );
-     * ```
-     *
-     * @param string $businessReference The business reference (`businessUuid`).
-     * @param string $businessAddressReference The business address reference.
-     * @param UpdateBusinessAddressRequest $request
-     * @param ?array{
-     *   baseUrl?: string,
-     *   maxRetries?: int,
-     *   timeout?: float,
-     *   headers?: array<string, string>,
-     *   queryParameters?: array<string, mixed>,
-     *   bodyProperties?: array<string, mixed>,
-     * } $options
-     * @return ?BusinessAddressEnvelope
-     * @throws PayabliException
-     * @throws PayabliApiException
-     */
-    public function updateBusinessAddress(string $businessReference, string $businessAddressReference, UpdateBusinessAddressRequest $request = new UpdateBusinessAddressRequest(), ?array $options = null): ?BusinessAddressEnvelope
-    {
-        $options = array_merge($this->options, $options ?? []);
-        $options['headers'] = array_merge(
-            $this->routingAuthProvider?->getAuthHeaders([['BearerAuth' => []]]) ?? [],
-            $options['headers'] ?? []
-        );
-        try {
-            $response = $this->client->sendRequest(
-                new JsonApiRequest(
-                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Sandbox->value,
-                    path: "v2/businesses/{$businessReference}/addresses/{$businessAddressReference}",
-                    method: HttpMethod::PATCH,
-                    body: $request,
-                ),
-                $options,
-            );
-            $statusCode = $response->getStatusCode();
-            if ($statusCode >= 200 && $statusCode < 400) {
-                $json = $response->getBody()->getContents();
-                if (empty($json)) {
-                    return null;
-                }
-                return BusinessAddressEnvelope::fromJson($json);
             }
         } catch (JsonException $e) {
             throw new PayabliException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);

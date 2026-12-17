@@ -89,8 +89,9 @@ class BillOutData extends JsonSerializableType
     public ?DateTime $dueDate;
 
     /**
-     * End date for scheduled bills. Applied only in `Mode` = 1. Accepted
-     * formats: YYYY-MM-DD, MM/DD/YYYY.
+     * End date for recurring bills. Applied only when `mode` is `1`. When
+     * it's not sent, the end date is 20 years after the day the bill is
+     * created. Accepted formats: YYYY-MM-DD, MM/DD/YYYY.
      *
      * @var ?DateTime $endDate
      */
@@ -110,7 +111,11 @@ class BillOutData extends JsonSerializableType
     public ?string $lotNumber;
 
     /**
-     * @var ?int $mode Bill mode: value `0` for one-time bills, `1` for scheduled bills.
+     * Bill mode: value `0` for one-time bills, `1` for recurring bills. A
+     * recurring bill is paid by an autopay that Payabli creates with the
+     * bill. See [Recurring bills](/guides/pay-out-autopays-overview#recurring-bills).
+     *
+     * @var ?int $mode
      */
     #[JsonProperty('mode')]
     public ?int $mode;

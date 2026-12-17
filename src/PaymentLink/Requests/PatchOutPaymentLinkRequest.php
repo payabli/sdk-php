@@ -16,7 +16,11 @@ class PatchOutPaymentLinkRequest extends JsonSerializableType
     public ?PaymentPageRequestBodyOut $billPageData;
 
     /**
-     * @var ?string $expirationDate New expiration date for the payment link. Must be a future date. If null and the link is expired, uses the default expiration from settings. Updating the expiration date reactivates an expired payment link to Active status.
+     * New expiration date for the payment link, in `YYYY-MM-DD` format. It must be after today (UTC), or the request fails with `Expiration date must be in the future.` The link expires at the start of that day, so a vendor can use it through the day before.
+     *
+     * Sending a new date for an expired link reactivates it to `Active`. Reactivation fails if the bill already has another active payment link. If you leave this field out, the expiration date doesn't change.
+     *
+     * @var ?string $expirationDate
      */
     #[JsonProperty('expirationDate')]
     public ?string $expirationDate;

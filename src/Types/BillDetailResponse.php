@@ -17,7 +17,7 @@ class BillDetailResponse extends JsonSerializableType
     public ?array $bills;
 
     /**
-     * @var ?FileContent $checkData Object referencing to paper check image.
+     * @var ?FileContent $checkData Object referencing the paper check image. `furl` is a Payabli-hosted link to the image. Downloading it requires an authenticated request from a caller with access to the payout's paypoint. You can also retrieve the image with [Get payout check image](/developers/api-reference/moneyout/get-payout-check-image) using `filename`.
      */
     #[JsonProperty('CheckData')]
     public ?FileContent $checkData;
@@ -149,7 +149,7 @@ class BillDetailResponse extends JsonSerializableType
      * |--------|-----|-------------|---------|
      * | **Authorized** | 11 | A payout is authorized. These are queued payouts, and nothing happens with them until they're captured. | Authorized |
      * | **Captured** | 1 | A payout is captured and is now part of the batch for payout. | Captured |
-     * | **Canceled** | 0 | An authorized payout has been canceled. A captured payout can be canceled before batch close at 5 PM ET. | Cancelled |
+     * | **Canceled** | 0 | An authorized payout has been canceled. For on-demand payouts, a captured payout can be canceled before batch close at 9 PM ET. For managed payables, see [Canceling payments](/guides/pay-out-managed-payables-overview#canceling-payments). | Cancelled |
      * | **Processing** | 2 | A payout is being processed. | Waiting funds, Funded, Pending (payment type is pending), Generating check |
      * | **Processed** | 3 | A payment method is defined for the vendor, and the payout has been sent to the recipient. | Open (vCard issued, ACH sent, check generated but not yet cashed), Processed (Payment Type is no longer pending), Reissued, Returned, Errored |
      * | **OnHold** | 4 | A payout has been placed on hold and requires review before proceeding. | OnHold |

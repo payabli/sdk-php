@@ -11,7 +11,11 @@ use Payabli\Core\Json\JsonProperty;
 class BillOutDataScheduledOptions extends JsonSerializableType
 {
     /**
-     * @var ?string $storedMethodId The ID of the stored payment method to use for the bill.
+     * The ID of the stored payment method that the recurring bill's
+     * autopay uses. When it's not sent, the autopay uses the vendor's
+     * preferred payment method.
+     *
+     * @var ?string $storedMethodId
      */
     #[JsonProperty('storedMethodId')]
     public ?string $storedMethodId;

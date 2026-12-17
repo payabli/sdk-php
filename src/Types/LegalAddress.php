@@ -1,20 +1,21 @@
 <?php
 
-namespace Payabli\Businesses\Requests;
+namespace Payabli\Types;
 
 use Payabli\Core\Json\JsonSerializableType;
-use Payabli\Types\AddressType;
 use Payabli\Core\Json\JsonProperty;
-use Payabli\Types\BusinessAddressLocation;
 
-class CreateBusinessAddressRequest extends JsonSerializableType
+/**
+ * The business's legal address. A business has one address, its legal
+ * address, so this object has no `type`. When you send it,
+ * `addressLine1`, `cityLocality`, `stateProvince`, `postalCode`, and
+ * `country` are required. The card processor registers the business at
+ * this address. A location's own addresses, such as its physical or
+ * mailing address, belong to its paypoint. See
+ * [Replace a paypoint's addresses](/developers/api-reference/paypoints/replace-paypoint-addresses).
+ */
+class LegalAddress extends JsonSerializableType
 {
-    /**
-     * @var value-of<AddressType> $type The address role.
-     */
-    #[JsonProperty('type')]
-    public string $type;
-
     /**
      * @var ?value-of<BusinessAddressLocation> $location The physical use of the address.
      */
@@ -52,7 +53,7 @@ class CreateBusinessAddressRequest extends JsonSerializableType
     public string $postalCode;
 
     /**
-     * @var string $country The two-character ISO country code.
+     * @var string $country The two-character ISO country code, such as `US`.
      */
     #[JsonProperty('country')]
     public string $country;
@@ -71,7 +72,6 @@ class CreateBusinessAddressRequest extends JsonSerializableType
 
     /**
      * @param array{
-     *   type: value-of<AddressType>,
      *   addressLine1: string,
      *   cityLocality: string,
      *   stateProvince: string,
@@ -86,7 +86,6 @@ class CreateBusinessAddressRequest extends JsonSerializableType
     public function __construct(
         array $values,
     ) {
-        $this->type = $values['type'];
         $this->location = $values['location'] ?? null;
         $this->addressLine1 = $values['addressLine1'];
         $this->addressLine2 = $values['addressLine2'] ?? null;
@@ -96,5 +95,13 @@ class CreateBusinessAddressRequest extends JsonSerializableType
         $this->country = $values['country'];
         $this->floor = $values['floor'] ?? null;
         $this->suiteApartNumber = $values['suiteApartNumber'] ?? null;
+    }
+
+    /**
+     * @return string
+     */
+    public function __toString(): string
+    {
+        return $this->toJson();
     }
 }

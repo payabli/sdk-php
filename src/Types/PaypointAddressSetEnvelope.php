@@ -6,9 +6,9 @@ use Payabli\Core\Json\JsonSerializableType;
 use Payabli\Core\Json\JsonProperty;
 
 /**
- * Standard boarding response envelope wrapping a business address.
+ * Standard boarding response envelope wrapping a location's addresses.
  */
-class BusinessAddressEnvelope extends JsonSerializableType
+class PaypointAddressSetEnvelope extends JsonSerializableType
 {
     /**
      * @var bool $success Whether the request succeeded.
@@ -29,17 +29,17 @@ class BusinessAddressEnvelope extends JsonSerializableType
     public ?string $traceId;
 
     /**
-     * @var ?BusinessAddressResponse $data The business address.
+     * @var ?PaypointAddressSetResponse $data The location's addresses.
      */
     #[JsonProperty('data')]
-    public ?BusinessAddressResponse $data;
+    public ?PaypointAddressSetResponse $data;
 
     /**
      * @param array{
      *   success: bool,
      *   message?: ?string,
      *   traceId?: ?string,
-     *   data?: ?BusinessAddressResponse,
+     *   data?: ?PaypointAddressSetResponse,
      * } $values
      */
     public function __construct(

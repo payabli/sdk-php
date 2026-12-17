@@ -57,6 +57,7 @@ class ListPayoutSubscriptionsOrgRequest extends JsonSerializableType
      * - `orgName` (ne, eq, ct, nct, nin, in)
      * - `parentOrgId` (ne, eq, nin, in)
      * - `subscriptionId` (eq, ne)
+     * - `billId` (eq, ne)
      * - `orderDescription` (ct, nct)
      * - `cycles` (eq, ne, gt, ge, lt, le)
      * - `leftcycles` (eq, ne, gt, ge, lt, le)

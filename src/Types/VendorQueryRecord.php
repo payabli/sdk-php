@@ -200,7 +200,7 @@ class VendorQueryRecord extends JsonSerializableType
     public DateTime $createdDate;
 
     /**
-     * @var DateTime $lastUpdated
+     * @var DateTime $lastUpdated Date and time the vendor record was last updated. This includes enrichment runs that write data to the vendor, which set `LastUpdated` to the same time as `EnrichedAt`. Enrichment runs with `applyEnrichmentData` set to `false` don't change it.
      */
     #[JsonProperty('LastUpdated'), Date(Date::TYPE_DATETIME)]
     public DateTime $lastUpdated;

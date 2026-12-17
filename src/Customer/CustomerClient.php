@@ -155,7 +155,7 @@ class CustomerClient
     }
 
     /**
-     * Retrieves a customer's record and details.
+     * Retrieves a customer's record and details. With a public API token or a temporary token, personal fields return `null`. See [API tokens](/developers/api-tokens#personal-data-and-public-or-temporary-tokens).
      *
      * Example:
      * ```php

@@ -28,6 +28,22 @@ class PayLinkDataOut extends JsonSerializableType
     public ?string $amountFixed;
 
     /**
+     * The date the payment link expires, in `YYYY-MM-DD` format. It must be
+     * after today (UTC), or the request fails with `Expiration date must be
+     * in the future.` The link expires at the start of that day, so a vendor can
+     * use it through the day before. To keep a link open through a given
+     * day, set `expirationDate` to the day after.
+     *
+     * If you leave it out and Payabli emails the link, Payabli sets the
+     * link to expire 30 days after the send. If
+     * you leave it out and Payabli never emails the link, the link doesn't
+     * expire.
+     *
+     * @var ?string $expirationDate
+     */
+    public ?string $expirationDate;
+
+    /**
      * @var PaymentPageRequestBodyOut $body
      */
     public PaymentPageRequestBodyOut $body;
@@ -39,6 +55,7 @@ class PayLinkDataOut extends JsonSerializableType
      *   body: PaymentPageRequestBodyOut,
      *   mail2?: ?string,
      *   amountFixed?: ?string,
+     *   expirationDate?: ?string,
      * } $values
      */
     public function __construct(
@@ -48,6 +65,7 @@ class PayLinkDataOut extends JsonSerializableType
         $this->vendorNumber = $values['vendorNumber'];
         $this->mail2 = $values['mail2'] ?? null;
         $this->amountFixed = $values['amountFixed'] ?? null;
+        $this->expirationDate = $values['expirationDate'] ?? null;
         $this->body = $values['body'];
     }
 }

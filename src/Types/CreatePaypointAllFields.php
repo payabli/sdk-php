@@ -37,6 +37,7 @@ class CreatePaypointAllFields extends JsonSerializableType
      *   timezone?: ?string,
      *   externalId?: ?string,
      *   customData?: ?array<string, mixed>,
+     *   addresses?: ?array<PaypointAddressRequest>,
      *   businessReference?: ?string,
      *   business?: ?CreateBusinessRequest,
      * } $values
@@ -54,6 +55,7 @@ class CreatePaypointAllFields extends JsonSerializableType
         $this->timezone = $values['timezone'] ?? null;
         $this->externalId = $values['externalId'] ?? null;
         $this->customData = $values['customData'] ?? null;
+        $this->addresses = $values['addresses'] ?? null;
         $this->businessReference = $values['businessReference'] ?? null;
         $this->business = $values['business'] ?? null;
     }

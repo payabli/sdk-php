@@ -72,6 +72,18 @@ class PaypointWritableFields extends JsonSerializableType
     public ?array $customData;
 
     /**
+     * The location's own addresses, such as the `physical` address where it
+     * operates. Same shape and rules as
+     * [Replace a paypoint's addresses](/developers/api-reference/paypoints/replace-paypoint-addresses).
+     * A location without its own `physical` address uses the business's
+     * legal address.
+     *
+     * @var ?array<PaypointAddressRequest> $addresses
+     */
+    #[JsonProperty('addresses'), ArrayType([PaypointAddressRequest::class])]
+    public ?array $addresses;
+
+    /**
      * @param array{
      *   doingBusinessAs: string,
      *   parentPaypointReference?: ?string,
@@ -83,6 +95,7 @@ class PaypointWritableFields extends JsonSerializableType
      *   timezone?: ?string,
      *   externalId?: ?string,
      *   customData?: ?array<string, mixed>,
+     *   addresses?: ?array<PaypointAddressRequest>,
      * } $values
      */
     public function __construct(
@@ -98,6 +111,7 @@ class PaypointWritableFields extends JsonSerializableType
         $this->timezone = $values['timezone'] ?? null;
         $this->externalId = $values['externalId'] ?? null;
         $this->customData = $values['customData'] ?? null;
+        $this->addresses = $values['addresses'] ?? null;
     }
 
     /**

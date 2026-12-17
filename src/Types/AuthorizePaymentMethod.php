@@ -12,6 +12,7 @@ use Payabli\Core\Json\JsonProperty;
  * - `{ method: "check" }` - Check payment method
  * - `{ method: "ach", achHolder: "...", achRouting: "...", achAccount: "...", achAccountType: "..." }` - ACH payment method with bank details
  * - `{ method: "ach", storedMethodId: "..." }` - ACH payment method using stored method ID
+ * - `{ method: "ach" }` - ACH payment method using the vendor's existing ACH details
  * - `{ method: "wire", achHolder: "...", achRouting: "...", achAccount: "...", achAccountType: "..." }` - Wire transfer payment method (US only, irrevocable)
  * - `{ method: "rtp", achHolder: "...", achRouting: "...", achAccount: "...", achAccountType: "..." }` - Real-Time Payments method (US only, irrevocable)
  */
@@ -24,25 +25,25 @@ class AuthorizePaymentMethod extends JsonSerializableType
     public string $method;
 
     /**
-     * @var ?string $achHolder Account holder name for ACH payments. Required when method is "ach" and not using `storedMethodId`.
+     * @var ?string $achHolder Account holder name for ACH payments. Required when you send a new bank account instead of `storedMethodId`. To pay an account the vendor already has, leave out the bank details. See `storedMethodId`.
      */
     #[JsonProperty('achHolder')]
     public ?string $achHolder;
 
     /**
-     * @var ?string $achRouting Bank routing number for ACH payments. Required when method is "ach" and not using `storedMethodId`.
+     * @var ?string $achRouting Bank routing number for ACH payments. Required when you send a new bank account instead of `storedMethodId`. To pay an account the vendor already has, leave out the bank details. See `storedMethodId`.
      */
     #[JsonProperty('achRouting')]
     public ?string $achRouting;
 
     /**
-     * @var ?string $achAccount Bank account number for ACH payments. Required when method is "ach" and not using `storedMethodId`.
+     * @var ?string $achAccount Bank account number for ACH payments. Required when you send a new bank account instead of `storedMethodId`. To pay an account the vendor already has, leave out the bank details. See `storedMethodId`.
      */
     #[JsonProperty('achAccount')]
     public ?string $achAccount;
 
     /**
-     * @var ?string $achAccountType Account type for ACH payments ("checking" or "savings"). Required when method is "ach" and not using `storedMethodId`.
+     * @var ?string $achAccountType Account type for ACH payments ("checking" or "savings"). Required when you send a new bank account instead of `storedMethodId`. To pay an account the vendor already has, leave out the bank details. See `storedMethodId`.
      */
     #[JsonProperty('achAccountType')]
     public ?string $achAccountType;
@@ -60,7 +61,7 @@ class AuthorizePaymentMethod extends JsonSerializableType
     public ?string $achHolderType;
 
     /**
-     * @var ?string $storedMethodId ID of the stored ACH payment method. Only applicable when method is `ach`. Use this to reference a previously saved ACH method instead of providing bank details directly.
+     * @var ?string $storedMethodId ID of the stored ACH payment method. Only applicable when method is `ach`. Use this to pay a specific saved ACH method instead of providing bank details directly. If you leave out both `storedMethodId` and bank details, Payabli uses the vendor's existing ACH details: bank details still in the vendor's `billingData`, then the vendor's default stored method, then the ACH method stored last. The payout fails with `3731` only when the vendor has no ACH method.
      */
     #[JsonProperty('storedMethodId')]
     public ?string $storedMethodId;

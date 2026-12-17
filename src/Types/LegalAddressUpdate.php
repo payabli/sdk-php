@@ -1,20 +1,18 @@
 <?php
 
-namespace Payabli\Businesses\Requests;
+namespace Payabli\Types;
 
 use Payabli\Core\Json\JsonSerializableType;
-use Payabli\Types\AddressType;
 use Payabli\Core\Json\JsonProperty;
-use Payabli\Types\BusinessAddressLocation;
 
-class UpdateBusinessAddressRequest extends JsonSerializableType
+/**
+ * Changes to the business's legal address. Send only the parts you want
+ * to change. Payabli merges them over the stored legal address. A part
+ * you send can't be blank. A new legal address also becomes the address
+ * of each location that doesn't have its own `physical` address.
+ */
+class LegalAddressUpdate extends JsonSerializableType
 {
-    /**
-     * @var ?value-of<AddressType> $type The address role.
-     */
-    #[JsonProperty('type')]
-    public ?string $type;
-
     /**
      * @var ?value-of<BusinessAddressLocation> $location The physical use of the address.
      */
@@ -52,7 +50,7 @@ class UpdateBusinessAddressRequest extends JsonSerializableType
     public ?string $postalCode;
 
     /**
-     * @var ?string $country The two-character ISO country code.
+     * @var ?string $country The two-character ISO country code, such as `US`.
      */
     #[JsonProperty('country')]
     public ?string $country;
@@ -71,7 +69,6 @@ class UpdateBusinessAddressRequest extends JsonSerializableType
 
     /**
      * @param array{
-     *   type?: ?value-of<AddressType>,
      *   location?: ?value-of<BusinessAddressLocation>,
      *   addressLine1?: ?string,
      *   addressLine2?: ?string,
@@ -86,7 +83,6 @@ class UpdateBusinessAddressRequest extends JsonSerializableType
     public function __construct(
         array $values = [],
     ) {
-        $this->type = $values['type'] ?? null;
         $this->location = $values['location'] ?? null;
         $this->addressLine1 = $values['addressLine1'] ?? null;
         $this->addressLine2 = $values['addressLine2'] ?? null;
@@ -96,5 +92,13 @@ class UpdateBusinessAddressRequest extends JsonSerializableType
         $this->country = $values['country'] ?? null;
         $this->floor = $values['floor'] ?? null;
         $this->suiteApartNumber = $values['suiteApartNumber'] ?? null;
+    }
+
+    /**
+     * @return string
+     */
+    public function __toString(): string
+    {
+        return $this->toJson();
     }
 }

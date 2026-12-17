@@ -32,6 +32,7 @@ class CreatePaypointWithInlineBusiness extends JsonSerializableType
      *   timezone?: ?string,
      *   externalId?: ?string,
      *   customData?: ?array<string, mixed>,
+     *   addresses?: ?array<PaypointAddressRequest>,
      * } $values
      */
     public function __construct(
@@ -47,6 +48,7 @@ class CreatePaypointWithInlineBusiness extends JsonSerializableType
         $this->timezone = $values['timezone'] ?? null;
         $this->externalId = $values['externalId'] ?? null;
         $this->customData = $values['customData'] ?? null;
+        $this->addresses = $values['addresses'] ?? null;
         $this->business = $values['business'];
     }
 

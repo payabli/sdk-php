@@ -21,6 +21,7 @@ use Payabli\PaymentLink\Requests\RefreshPayLinkFromIdRequest;
 use Payabli\PaymentLink\Requests\SendPayLinkFromIdRequest;
 use Payabli\PaymentLink\Requests\PayLinkUpdateData;
 use Payabli\PaymentLink\Requests\PayLinkDataOut;
+use Payabli\PaymentLink\Requests\PayLinkDataMultipleBills;
 use Payabli\PaymentLink\Requests\PatchOutPaymentLinkRequest;
 use Payabli\Types\PaymentPageRequestBodyOut;
 
@@ -257,6 +258,8 @@ class PaymentLinkClient
     /**
      * Generates a payment link for a bill from the bill ID. The vendor receives a secure page where they can select their preferred payment method (ACH, virtual card, or check) and complete the payment.
      *
+     * You can't generate a payment link for a recurring bill (`mode` is `1`), because its autopay pays it. The request returns `400`.
+     *
      * Example:
      * ```php
      * $client->paymentLink->addPayLinkFromBill(
@@ -355,6 +358,9 @@ class PaymentLinkClient
         if ($request->mail2 != null) {
             $query['mail2'] = $request->mail2;
         }
+        if ($request->expirationDate != null) {
+            $query['expirationDate'] = $request->expirationDate;
+        }
         $headers = [];
         if ($request->idempotencyKey != null) {
             $headers['idempotencyKey'] = $request->idempotencyKey;
@@ -392,7 +398,13 @@ class PaymentLinkClient
     }
 
     /**
-     * Deletes a payment link by ID.
+     * Deletes a payment link by ID. Deleting is permanent.
+     *
+     * For a vendor payment link, deleting it also removes the link from its
+     * bill, if the bill is still active or approved, so you can create a new
+     * payment link for that bill. Sending `status: Deleted` to
+     * `PATCH /PaymentLink/out/{paylinkId}` does the same thing. To stop a
+     * vendor payment link but keep it on the bill, cancel it instead.
      *
      * Example:
      * ```php
@@ -660,6 +672,19 @@ class PaymentLinkClient
      * limit, and only sends that go out count toward it. Further sends
      * return `429 Too Many Requests` until the 24-hour window ends.
      *
+     * For a vendor payment link:
+     *
+     * - Payabli doesn't resend a link automatically. The link is emailed
+     *   only when you create it with `mail2` or call this endpoint.
+     *   `POST /PaymentLink/push/{payLinkId}` doesn't accept vendor payment
+     *   links.
+     * - You can't send an expired link. The request fails with `Payment
+     *   link is expired`. Reactivate the link with a new `expirationDate`
+     *   through `PATCH /PaymentLink/out/{paylinkId}`, then send it.
+     * - If the link has no expiration date, sending it sets the link to
+     *   expire 30 days after the send. Sending
+     *   doesn't change an expiration date that's still in the future.
+     *
      * Example:
      * ```php
      * $client->paymentLink->sendPayLinkFromId(
@@ -806,6 +831,8 @@ class PaymentLinkClient
     /**
      * Generates a vendor payment link for a specific bill lot number. This allows you to pay all bills with the same lot number for a vendor with a single payment link.
      *
+     * The link leaves out recurring bills (`mode` is `1`), because their autopays pay them.
+     *
      * Example:
      * ```php
      * $client->paymentLink->addPayLinkFromBillLotNumber(
@@ -909,6 +936,9 @@ class PaymentLinkClient
         if ($request->amountFixed != null) {
             $query['amountFixed'] = $request->amountFixed;
         }
+        if ($request->expirationDate != null) {
+            $query['expirationDate'] = $request->expirationDate;
+        }
         try {
             $response = $this->client->sendRequest(
                 new JsonApiRequest(
@@ -941,15 +971,191 @@ class PaymentLinkClient
     }
 
     /**
-     * Partially updates a Pay Out payment link's content, expiration date, and/or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link. Updating the expiration date of an expired link reactivates it to Active status.
+     * Generates one vendor payment link that pays 2 to 50 bills from the
+     * same vendor in one paypoint. The link amount is the sum of the bills'
+     * net amounts, and the vendor page lists the bills by due date.
+     *
+     * Every bill must be Active or Approved, have a net amount above 0, and
+     * not already be covered by another active vendor link. Recurring bills
+     * can't be part of a vendor link, and the vendor must be active. A bill
+     * whose earlier vendor link has the Expired status can be included.
+     *
+     * The request stops at the first rule a bill fails and returns HTTP
+     * `400`. Fewer than 2 or more than 50 distinct bill IDs, a recurring
+     * bill, and bills from different vendors return response code `0`. A
+     * bill that doesn't exist in the paypoint or isn't Active or Approved
+     * returns `3410`, an inactive vendor returns `3409`, and a bill already
+     * on another active link returns `3413`. The reason is in
+     * `responseData.explanation`.
+     *
+     * Payabli checks the bills again each time the link is opened or sent.
+     * If a bill was deleted or changed its status, amount, or vendor, moved
+     * to another vendor link, or became a recurring bill, both fail with
+     * response code `3411`. Undoing the change makes the link work again.
+     * Otherwise, delete the link and generate a new one.
+     *
+     * Example:
+     * ```php
+     * $client->paymentLink->addPayLinkFromBills(
+     *     new PayLinkDataMultipleBills([
+     *         'entryPoint' => '8cfec329267',
+     *         'billIds' => [
+     *             54323,
+     *             54324,
+     *         ],
+     *         'mail2' => 'jo@example.com',
+     *         'body' => new PaymentPageRequestBodyOut([
+     *             'contactUs' => new ContactElement([
+     *                 'emailLabel' => 'Email',
+     *                 'enabled' => true,
+     *                 'header' => 'Contact Us',
+     *                 'order' => 0,
+     *                 'paymentIcons' => true,
+     *                 'phoneLabel' => 'Phone',
+     *             ]),
+     *             'logo' => new Element([
+     *                 'enabled' => true,
+     *                 'order' => 0,
+     *             ]),
+     *             'messageBeforePaying' => new LabelElement([
+     *                 'enabled' => true,
+     *                 'label' => 'Please review your payment details',
+     *                 'order' => 0,
+     *             ]),
+     *             'notes' => new NoteElement([
+     *                 'enabled' => true,
+     *                 'header' => 'Additional Notes',
+     *                 'order' => 0,
+     *                 'placeholder' => 'Enter any additional notes here',
+     *                 'value' => '',
+     *             ]),
+     *             'page' => new PageElement([
+     *                 'description' => 'Get paid securely',
+     *                 'enabled' => true,
+     *                 'header' => 'Payment Page',
+     *                 'order' => 0,
+     *             ]),
+     *             'paymentButton' => new LabelElement([
+     *                 'enabled' => true,
+     *                 'label' => 'Pay Now',
+     *                 'order' => 0,
+     *             ]),
+     *             'paymentMethods' => new MethodElementOut([
+     *                 'allMethodsChecked' => true,
+     *                 'allowMultipleMethods' => true,
+     *                 'defaultMethod' => 'vcard',
+     *                 'enabled' => true,
+     *                 'header' => 'Payment Methods',
+     *                 'methods' => new MethodsListOut([
+     *                     'ach' => true,
+     *                     'check' => true,
+     *                     'vcard' => true,
+     *                 ]),
+     *                 'order' => 0,
+     *                 'showPreviewVirtualCard' => true,
+     *             ]),
+     *             'review' => new HeaderElement([
+     *                 'enabled' => true,
+     *                 'header' => 'Review Payment',
+     *                 'order' => 0,
+     *             ]),
+     *             'settings' => new PagelinkSetting([
+     *                 'color' => '#000000',
+     *                 'language' => 'en',
+     *             ]),
+     *         ]),
+     *     ]),
+     * );
+     * ```
+     *
+     * @param PayLinkDataMultipleBills $request
+     * @param ?array{
+     *   baseUrl?: string,
+     *   maxRetries?: int,
+     *   timeout?: float,
+     *   headers?: array<string, string>,
+     *   queryParameters?: array<string, mixed>,
+     *   bodyProperties?: array<string, mixed>,
+     * } $options
+     * @return ?PayabliApiResponsePaymentLinks
+     * @throws PayabliException
+     * @throws PayabliApiException
+     */
+    public function addPayLinkFromBills(PayLinkDataMultipleBills $request, ?array $options = null): ?PayabliApiResponsePaymentLinks
+    {
+        $options = array_merge($this->options, $options ?? []);
+        $options['headers'] = array_merge(
+            $this->routingAuthProvider?->getAuthHeaders([['BearerAuth' => []], ['APIKeyAuth' => []]]) ?? [],
+            $options['headers'] ?? []
+        );
+        $query = [];
+        $query['entryPoint'] = $request->entryPoint;
+        if ($request->billIds != null) {
+            $query['billIds'] = $request->billIds;
+        }
+        if ($request->mail2 != null) {
+            $query['mail2'] = $request->mail2;
+        }
+        if ($request->amountFixed != null) {
+            $query['amountFixed'] = $request->amountFixed;
+        }
+        if ($request->expirationDate != null) {
+            $query['expirationDate'] = $request->expirationDate;
+        }
+        $headers = [];
+        if ($request->idempotencyKey != null) {
+            $headers['idempotencyKey'] = $request->idempotencyKey;
+        }
+        try {
+            $response = $this->client->sendRequest(
+                new JsonApiRequest(
+                    baseUrl: $options['baseUrl'] ?? $this->client->options['baseUrl'] ?? Environments::Sandbox->value,
+                    path: "PaymentLink/bill/multiple",
+                    method: HttpMethod::POST,
+                    headers: $headers,
+                    query: $query,
+                    body: $request->body,
+                ),
+                $options,
+            );
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 400) {
+                $json = $response->getBody()->getContents();
+                if (empty($json)) {
+                    return null;
+                }
+                return PayabliApiResponsePaymentLinks::fromJson($json);
+            }
+        } catch (JsonException $e) {
+            throw new PayabliException(message: "Failed to deserialize response: {$e->getMessage()}", previous: $e);
+        } catch (ClientExceptionInterface $e) {
+            throw new PayabliException(message: $e->getMessage(), previous: $e);
+        }
+        throw new PayabliApiException(
+            message: 'API request failed',
+            statusCode: $statusCode,
+            body: $response->getBody()->getContents(),
+        );
+    }
+
+    /**
+     * Partially updates one or more of a Pay Out payment link's content, expiration date, or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link.
+     *
+     * A link can only move between statuses as follows:
+     *
+     * - `Active` can change to `Expired`, `Canceled`, or `Deleted`.
+     * - `Expired` can change to `Active`, by sending a new `expirationDate`, or to `Deleted`.
+     * - `Canceled` can only change to `Deleted`. Canceling is permanent, and the link stays tied to its bill.
+     * - `Deleted` is final. Deleting removes the link from its bill, if the bill is still active or approved, the same as `DELETE /PaymentLink/{payLinkId}`.
+     *
+     * Sending a new `expirationDate` for an expired link reactivates it to `Active`, so you don't need to send `status`. Reactivation fails if the bill already has another active payment link.
      *
      * Example:
      * ```php
      * $client->paymentLink->patchOutPaymentLink(
      *     '2325-XXXXXXX-90b1-4598-b6c7-44cdcbf495d7-1234',
      *     new PatchOutPaymentLinkRequest([
-     *         'expirationDate' => '2026-06-01T00:00:00Z',
-     *         'status' => PaymentLinkStatus::Active->value,
+     *         'expirationDate' => '2027-06-01',
      *     ]),
      * );
      * ```

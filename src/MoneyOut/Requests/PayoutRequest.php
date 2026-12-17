@@ -27,7 +27,7 @@ class PayoutRequest extends JsonSerializableType
     public ?bool $allowDuplicatedBills;
 
     /**
-     * @var ?bool $updateVendorPaymentMethod When `true`, Payabli updates the vendor's stored default payment method to the method used in this payout.
+     * @var ?bool $updateVendorPaymentMethod When `true`, Payabli sets the vendor's preferred payment method (`PaymentMethod`) to the method used in this payout. It doesn't change the vendor's default stored method.
      */
     public ?bool $updateVendorPaymentMethod;
 

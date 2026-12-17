@@ -6,33 +6,29 @@ use Payabli\Core\Json\JsonSerializableType;
 use Payabli\Core\Json\JsonProperty;
 
 /**
- * An address sent when creating a business. `country` is required.
+ * One of a location's own addresses. Each address must be complete:
+ * `type`, `addressLine1`, `cityLocality`, `stateProvince`, `postalCode`,
+ * and `country` are required.
  */
-class BusinessAddressCreate extends JsonSerializableType
+class PaypointAddressRequest extends JsonSerializableType
 {
     /**
-     * @var string $country The two-character ISO country code.
-     */
-    #[JsonProperty('country')]
-    public string $country;
-
-    /**
-     * @var ?value-of<AddressType> $type The address role.
+     * @var value-of<PaypointAddressType> $type The address role. A location can have at most one address of each type.
      */
     #[JsonProperty('type')]
-    public ?string $type;
+    public string $type;
 
     /**
-     * @var ?value-of<BusinessAddressLocation> $location The physical use of the address. Defaults to `other`.
+     * @var ?value-of<BusinessAddressLocation> $location The physical use of the address.
      */
     #[JsonProperty('location')]
     public ?string $location;
 
     /**
-     * @var ?string $addressLine1 The first line of the street address.
+     * @var string $addressLine1 The first line of the street address.
      */
     #[JsonProperty('addressLine1')]
-    public ?string $addressLine1;
+    public string $addressLine1;
 
     /**
      * @var ?string $addressLine2 The second line of the street address.
@@ -41,22 +37,28 @@ class BusinessAddressCreate extends JsonSerializableType
     public ?string $addressLine2;
 
     /**
-     * @var ?string $cityLocality The city or locality.
+     * @var string $cityLocality The city or locality.
      */
     #[JsonProperty('cityLocality')]
-    public ?string $cityLocality;
+    public string $cityLocality;
 
     /**
-     * @var ?string $stateProvince The state or province.
+     * @var string $stateProvince The state or province.
      */
     #[JsonProperty('stateProvince')]
-    public ?string $stateProvince;
+    public string $stateProvince;
 
     /**
-     * @var ?string $postalCode The postal or ZIP code.
+     * @var string $postalCode The postal or ZIP code.
      */
     #[JsonProperty('postalCode')]
-    public ?string $postalCode;
+    public string $postalCode;
+
+    /**
+     * @var string $country The two-character ISO country code, such as `US`.
+     */
+    #[JsonProperty('country')]
+    public string $country;
 
     /**
      * @var ?string $floor The floor, if applicable.
@@ -72,14 +74,14 @@ class BusinessAddressCreate extends JsonSerializableType
 
     /**
      * @param array{
+     *   type: value-of<PaypointAddressType>,
+     *   addressLine1: string,
+     *   cityLocality: string,
+     *   stateProvince: string,
+     *   postalCode: string,
      *   country: string,
-     *   type?: ?value-of<AddressType>,
      *   location?: ?value-of<BusinessAddressLocation>,
-     *   addressLine1?: ?string,
      *   addressLine2?: ?string,
-     *   cityLocality?: ?string,
-     *   stateProvince?: ?string,
-     *   postalCode?: ?string,
      *   floor?: ?string,
      *   suiteApartNumber?: ?string,
      * } $values
@@ -87,14 +89,14 @@ class BusinessAddressCreate extends JsonSerializableType
     public function __construct(
         array $values,
     ) {
-        $this->country = $values['country'];
-        $this->type = $values['type'] ?? null;
+        $this->type = $values['type'];
         $this->location = $values['location'] ?? null;
-        $this->addressLine1 = $values['addressLine1'] ?? null;
+        $this->addressLine1 = $values['addressLine1'];
         $this->addressLine2 = $values['addressLine2'] ?? null;
-        $this->cityLocality = $values['cityLocality'] ?? null;
-        $this->stateProvince = $values['stateProvince'] ?? null;
-        $this->postalCode = $values['postalCode'] ?? null;
+        $this->cityLocality = $values['cityLocality'];
+        $this->stateProvince = $values['stateProvince'];
+        $this->postalCode = $values['postalCode'];
+        $this->country = $values['country'];
         $this->floor = $values['floor'] ?? null;
         $this->suiteApartNumber = $values['suiteApartNumber'] ?? null;
     }

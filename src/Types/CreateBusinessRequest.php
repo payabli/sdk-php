@@ -110,10 +110,14 @@ class CreateBusinessRequest extends JsonSerializableType
     public ?array $operatingSeasons;
 
     /**
-     * @var ?array<BusinessAddressCreate> $addressDetails The business's addresses.
+     * The business's legal address. A request that sends `addressDetails`
+     * instead returns `400`. An explicit `"addressDetails": null` is
+     * accepted.
+     *
+     * @var ?LegalAddress $legalAddress
      */
-    #[JsonProperty('addressDetails'), ArrayType([BusinessAddressCreate::class])]
-    public ?array $addressDetails;
+    #[JsonProperty('legalAddress')]
+    public ?LegalAddress $legalAddress;
 
     /**
      * @var ?array<BusinessPaymentMethod> $paymentMethods The bank accounts and cards attached to the business.
@@ -203,7 +207,7 @@ class CreateBusinessRequest extends JsonSerializableType
      *   phone?: ?array<string>,
      *   emails?: ?array<string>,
      *   operatingSeasons?: ?array<value-of<CreateBusinessRequestOperatingSeasonsItem>>,
-     *   addressDetails?: ?array<BusinessAddressCreate>,
+     *   legalAddress?: ?LegalAddress,
      *   paymentMethods?: ?array<BusinessPaymentMethod>,
      *   customData?: ?array<string, mixed>,
      *   isForeignOwned?: ?bool,
@@ -236,7 +240,7 @@ class CreateBusinessRequest extends JsonSerializableType
         $this->phone = $values['phone'] ?? null;
         $this->emails = $values['emails'] ?? null;
         $this->operatingSeasons = $values['operatingSeasons'] ?? null;
-        $this->addressDetails = $values['addressDetails'] ?? null;
+        $this->legalAddress = $values['legalAddress'] ?? null;
         $this->paymentMethods = $values['paymentMethods'] ?? null;
         $this->customData = $values['customData'] ?? null;
         $this->isForeignOwned = $values['isForeignOwned'] ?? null;
