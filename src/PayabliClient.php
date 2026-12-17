@@ -329,8 +329,8 @@ class PayabliClient
         $defaultHeaders = [
             'X-Fern-Language' => 'PHP',
             'X-Fern-SDK-Name' => 'Payabli',
-            'X-Fern-SDK-Version' => '1.0.25',
-            'User-Agent' => 'payabli/payabli/1.0.25',
+            'X-Fern-SDK-Version' => '1.0.26',
+            'User-Agent' => 'payabli/payabli/1.0.26',
         ];
 
         $this->options = $options ?? [];

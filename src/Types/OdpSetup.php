@@ -38,19 +38,12 @@ class OdpSetup extends JsonSerializableType
     public ?string $processor;
 
     /**
-     * @var ?string $issuerNetworkSettingsId Reference ID for the program enabled for ODP issuance
-     */
-    #[JsonProperty('issuerNetworkSettingsId')]
-    public ?string $issuerNetworkSettingsId;
-
-    /**
      * @param array{
      *   allowAch?: ?bool,
      *   allowChecks?: ?bool,
      *   allowVCard?: ?bool,
      *   processingRegion?: ?value-of<OdpSetupProcessingRegion>,
      *   processor?: ?string,
-     *   issuerNetworkSettingsId?: ?string,
      * } $values
      */
     public function __construct(
@@ -61,7 +54,6 @@ class OdpSetup extends JsonSerializableType
         $this->allowVCard = $values['allowVCard'] ?? null;
         $this->processingRegion = $values['processingRegion'] ?? null;
         $this->processor = $values['processor'] ?? null;
-        $this->issuerNetworkSettingsId = $values['issuerNetworkSettingsId'] ?? null;
     }
 
     /**
